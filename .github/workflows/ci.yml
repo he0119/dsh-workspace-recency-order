@@ -16,15 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      # pnpm 版本不在 workflow 里写死：action-setup 读 package.json 的 packageManager，与本地用同一个
-      # 版本。它必须排在 setup-node 前面——下面的 cache: pnpm 要靠它算 store 路径。
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      # 一行装好 pnpm 与 Node：pnpm 版本取自 package.json 的 packageManager，Node 钉在 engines 的下限。
+      # require-lockfile 让这一步本身就是 --frozen-lockfile 安装，不再单开一条 install。
+      - uses: pnpm/setup@v3
         with:
-          # 与 engines 的下限一致，确保不会无意中依赖更高版本的 Node。
-          node-version: 24.22.3
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          runtime: node@24.22.3
+          cache: true
+          require-lockfile: true
       # 类型检查：源文件是 TypeScript，这一步同时覆盖「语法能否解析」与「类型是否自洽」。
       # tsconfig.test.json 把 test/ 与 scripts/ 也算进来，所以测试里的类型错误在这里就会红。
       - run: pnpm run typecheck
