@@ -28,7 +28,7 @@ jobs:
     permissions:
       # contents: write 是给最后那步建 Release 的；npm 那两步不需要它。
       contents: write
-      # 下面两步都要 OIDC：npm 可信发布用它换取短期凭据，provenance 用它签名。
+      # 下面两步都要 OIDC：pnpm 可信发布用它换取短期凭据，并用同一个身份签名来源。
       id-token: write
     steps:
       # fetch-depth: 0 —— 下面的落点校验要判断标签是不是 origin/main 的祖先，浅克隆没有这段历史。
@@ -36,14 +36,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # 发布固定使用 Node 24.22.3：它与 DSH 0.2.3-alpha.3 的 engines 下限一致，并自带满足可信发布要求（>= 11.5.1）的 npm 11。
-      # pnpm 只负责装依赖与跑 prepare，真正发布的那一步仍然是 npm —— 可信发布与 provenance 是 npm CLI 的能力。
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      # 发布固定使用 Node 24.22.3：与 DSH 0.2.3-alpha.3 的 engines 下限一致；可信发布要的 OIDC 由 pnpm 用它换。
+      # pnpm 版本取自 package.json 的 packageManager；install: false 让装依赖排在标签校验之后。
+      - uses: pnpm/setup@v3
         with:
-          node-version: 24.22.3
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
+          runtime: node@24.22.3
+          cache: true
+          install: false
 
       - name: 校验标签与 package.json
         run: |
@@ -51,9 +50,9 @@ jobs:
           tag="${GITHUB_REF#refs/tags/}"
           version="${tag#v}"
 
-          # 标签必须能解析成 x.y.z（可带预发布后缀）。package.json 已由发布 PR 写好版本号，这里只核对、
+          # 标签必须能解析成 x.y.z（不接受预发布后缀）。package.json 已由发布 PR 写好版本号，这里只核对、
           # 不改写：对齐会让 workflow 去"修正"一个本该让人看见的不一致。
-          node -e 'if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(process.argv[1])) { console.error("无效版本号: " + process.argv[1]); process.exit(1) }' "$version"
+          node -e 'if (!/^\d+\.\d+\.\d+$/.test(process.argv[1])) { console.error("无效版本号: " + process.argv[1]); process.exit(1) }' "$version"
 
           file_version="$(node -p 'require("./package.json").version')"
           if [ "$file_version" != "$version" ]; then
@@ -118,11 +117,11 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # 可信发布由 npm 用这次 OIDC 身份自动签名 provenance，所以不写 --provenance；
-      # access 由 package.json 的 publishConfig 声明为 public，所以这里就是一条裸的 npm publish。
+      # 可信发布由 pnpm 用这次 OIDC 身份换凭据并签名来源，所以不写 --provenance；
+      # access 由 package.json 的 publishConfig 声明为 public；--no-git-checks 是因为标签构建是 detached HEAD。
       - name: 发布到 npm
         if: steps.check.outputs.skip != 'true'
-        run: npm publish
+        run: pnpm publish --no-git-checks
 
       - name: 该版本已存在，跳过发布
         if: steps.check.outputs.skip == 'true'

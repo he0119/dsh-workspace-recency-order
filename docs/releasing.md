@@ -5,7 +5,7 @@
 provenance 证明。
 
 依赖与构建走 pnpm（`packageManager` 钉在 `pnpm@12.23.0`），发布链路上仍有两处是 npm：`npm view` 查线上
-版本、`npm publish` 真发布 —— 可信发布与 provenance 是 npm CLI 的能力，工作流里那两步没有换。
+版本、`pnpm publish --no-git-checks` 真发布 —— 可信发布与来源签名都由 pnpm 用这次 OIDC 身份完成。
 
 ## 包名与 scope
 
@@ -15,7 +15,7 @@ provenance 证明。
 带 scope 有两个连带约定，都写在 `package.json` 里，别漏：
 
 - `publishConfig.access = "public"`：scoped 包**默认 restricted**，而 restricted 需要付费组织。工作流里
-  用裸 `npm publish`，access 由这里声明，不再重复写 `--access public`。
+  发布时不写 `--access public`，access 由这里声明。
 - `repository.url` 必须指向本仓库：可信发布签 provenance 时要求包元数据里的仓库与工作流所在的仓库一致，
   缺了或写错会在生成证明那一步失败。
 
@@ -30,8 +30,8 @@ OIDC 换 token 那一步失败，这不是工作流写错了（上游一直在�
 # 1) 手动发首版（同时也是 @he0119 scope 的创建动作）
 npm login                      # 以 he0119 登录，需要 2FA
 pnpm run build                 # lib/ 不进 git，先出产物
-npm publish --access public    # 不加 --provenance：本机没有 OIDC，签不出证明
-#    ↑ 发出去的就是 package.json 里那个版本：先改号再发，别用 npm publish 顺手发一个 git 里没有的版本
+pnpm publish    # 本机手动发第一版；不加 --provenance：本机没有 OIDC，签不出证明
+#    ↑ 发出去的就是 package.json 里那个版本：先改号再发，别用 pnpm publish 顺手发一个 git 里没有的版本
 
 # 2) 去 npm 包设置页登记 Trusted Publisher（表格见下一节）
 #    https://www.npmjs.com/package/@he0119/dsh-workspace-recency-order/access
@@ -57,7 +57,7 @@ npm publish --access public    # 不加 --provenance：本机没有 OIDC，签�
 版本号只有一个来源：`package.json`。发布提交先把它改好，然后在那个提交上打 `v<版本>` 标签，推标签触发
 Publish（工作流文件 [`publish.yml`](../.github/workflows/publish.yml)）。
 
-`lib/` 不进 git，构建靠 `package.json` 的 `prepare` 脚本在 `npm publish` 时现场做（清掉 `lib/` 再跑完整
+`lib/` 不进 git，构建靠 `package.json` 的 `prepare` 脚本在 `pnpm publish` 时现场做（清掉 `lib/` 再跑完整
 tsdown 构建），所以工作流在发布前先 `pnpm install` 装好依赖 —— 缺了依赖，构建会在发布那一步才失败。
 
 ```sh
@@ -97,7 +97,7 @@ Release 按钮。标签必须打在**版本提交**上；打错了会停在三�
 
 ## 工作流绿了但 `npm view` 查不到
 
-可信发布是异步的：`npm publish` 打出 `+ @he0119/dsh-workspace-recency-order@0.2.0` 的同时还会说
+可信发布是异步的：`pnpm publish` 打出 `+ @he0119/dsh-workspace-recency-order@0.2.0` 的同时还会说
 「Your package is being processed and may take a few minutes to become available」。在那几分钟里
 registry 对这个版本就是 404，`latest` 也还停在上一版 —— 不是缓存问题，等一会儿再看。因此**刚发完就
 重跑同一条工作流**，它可能仍按「没发过」去发一次，那一发会被 npm 以「该版本已存在」拒绝。
