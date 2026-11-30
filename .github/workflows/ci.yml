@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           # 与 engines 的下限一致，确保不会无意中依赖更高版本的 Node。
-          node-version: 22.19.0
+          node-version: 24.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # 类型检查：源文件是 TypeScript，这一步同时覆盖「语法能否解析」与「类型是否自洽」。

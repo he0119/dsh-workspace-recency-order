@@ -52,6 +52,9 @@ pnpm run check:package  # 打包自检，需要先 build
 `pnpm run test:runner` 是 `node --test` 的原生入口，留着给能起子进程的环境用；本项目自己的口径是
 `pnpm test`。
 
+`package.json` 的 `packageManager` 决定各台机器用哪个 pnpm；pnpm 12 会把它自己记进
+`pnpm-lock.yaml` 的 `packageManagerDependencies`（含各平台二进制的哈希），那段是自动生成的，不要手改。
+
 ## 两份类型工程
 
 | 工程 | 覆盖 | 为什么分开 |

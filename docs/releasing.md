@@ -4,7 +4,7 @@
 成功后自动建 GitHub Release。CI 里没有任何长期 token —— 发布时用 OIDC 换一次短期凭据，并签好
 provenance 证明。
 
-依赖与构建走 pnpm（`packageManager` 钉在 `pnpm@12.18.0`），发布链路上仍有两处是 npm：`npm view` 查线上
+依赖与构建走 pnpm（`packageManager` 钉在 `pnpm@12.23.0`），发布链路上仍有两处是 npm：`npm view` 查线上
 版本、`npm publish` 真发布 —— 可信发布与 provenance 是 npm CLI 的能力，工作流里那两步没有换。
 
 ## 包名与 scope
