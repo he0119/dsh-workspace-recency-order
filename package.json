@@ -52,10 +52,9 @@
     "watch": "tsdown --watch --concurrency 1",
     "prepare": "node --run prebuild && node --run build",
     "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.client.json",
-    "test": "node test/run-all.mjs",
-    "test:runner": "node --test",
+    "test": "node --test --test-isolation=none \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
     "check:package": "node scripts/check-package.mjs",
-    "check": "tsc -p tsconfig.test.json && tsc -p tsconfig.client.json && node test/run-all.mjs"
+    "check": "tsc -p tsconfig.test.json && tsc -p tsconfig.client.json && node --test --test-isolation=none \"test/**/*.test.ts\" \"test/**/*.test.mjs\""
   },
   "keywords": [
     "dsh",

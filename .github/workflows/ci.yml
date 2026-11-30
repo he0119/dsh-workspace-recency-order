@@ -33,7 +33,7 @@ jobs:
       # 打包内容与入口自洽：导出路径是否落地、客户端产物是否还是经典脚本契约、`files` 是否带齐
       # 运行时文件。放在 build 之后，它依赖 lib/ 存在。
       - run: pnpm run check:package
-      # 进程内 runner（test/run-all.mjs），不是 `node --test`：后者为每个测试文件起子进程，在受限
-      # 环境里会因命名管道不可用而 EPERM。详见 docs/development.md。
+      # 带 --test-isolation=none：默认的 `node --test` 为每个测试文件起子进程，在受限环境里会因
+      # 命名管道不可用而 EPERM。详见 docs/development.md。
       # test/artifact.test.mjs 会加载上面构建出来的 lib/，所以这一步必须排在 build 之后。
       - run: pnpm test
