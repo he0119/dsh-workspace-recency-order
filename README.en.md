@@ -18,22 +18,15 @@ Why a plugin: the sidebar renders the durable workspace order kept by the Host r
 
 ## Install
 
-Open **Settings → Plugins → Add plugin** and enter the package name
-`@he0119/dsh-workspace-recency-order`, or let an agent call the plugin manager's `install_bundle` with that
-package name. Reload the page afterwards (the client half is loaded fresh).
+Requires DSH `0.2.2-rc.3` or newer (once the dependencies are upgraded to 0.2.3-alpha.3, switch `@next` to `@alpha` in the command).
 
-When you work on this plugin, install this checkout into the development profile you are using (it is
-recorded as `link:`):
-
-```bash
-pnpm install        # runs prepare (builds lib/), so the artifacts are there when it finishes
+```sh
+npx @deepseek-ai/dsh@next plugin --profile web add @he0119/dsh-workspace-recency-order
 ```
 
-A local directory install never builds, so run the step above first; after that a new `pnpm run build` takes
-effect without reinstalling.
+`web` is the profile name; use yours, then restart it (`npx @deepseek-ai/dsh@next web`).
 
-Do **not** install from the GitHub URL or a `github:` spec: the built artifacts in `lib/` are not committed
-(they are in `.gitignore`), so a git install arrives without its entry files and fails to load.
+Reload the page afterwards (the client half is loaded fresh).
 
 ## Use
 
