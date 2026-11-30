@@ -18,13 +18,13 @@ Why a plugin: the sidebar renders the durable workspace order kept by the Host r
 
 ## Install
 
-Requires DSH `0.2.2-rc.3` or newer (once the dependencies are upgraded to 0.2.3-alpha.3, switch `@next` to `@alpha` in the command).
+Requires DSH `0.2.3-alpha.3` or newer.
 
 ```sh
-npx @deepseek-ai/dsh@next plugin --profile web add @he0119/dsh-workspace-recency-order
+npx @deepseek-ai/dsh@alpha plugin --profile web add @he0119/dsh-workspace-recency-order
 ```
 
-`web` is the profile name; use yours, then restart it (`npx @deepseek-ai/dsh@next web`).
+`web` is the profile name; use yours, then restart it (`npx @deepseek-ai/dsh@alpha web`).
 
 Reload the page afterwards (the client half is loaded fresh).
 
