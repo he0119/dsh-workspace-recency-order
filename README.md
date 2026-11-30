@@ -18,13 +18,13 @@
 
 ## 安装
 
-需要 DSH `0.2.2-rc.3` 及以上（依赖升级到 0.2.3-alpha.3 后，把命令里的 `@next` 换成 `@alpha`）。
+需要 DSH `0.2.3-alpha.3` 及以上。
 
 ```sh
-npx @deepseek-ai/dsh@next plugin --profile web add @he0119/dsh-workspace-recency-order
+npx @deepseek-ai/dsh@alpha plugin --profile web add @he0119/dsh-workspace-recency-order
 ```
 
-`web` 是 profile 名，换成你在用的那个；装完重启它（`npx @deepseek-ai/dsh@next web`）。
+`web` 是 profile 名，换成你在用的那个；装完重启它（`npx @deepseek-ai/dsh@alpha web`）。
 
 然后刷新页面——客户端那一半是新加载的模块。
 
