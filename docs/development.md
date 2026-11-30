@@ -29,7 +29,6 @@
 | `test/notes.test.ts` | 决策笔记格式（进类型检查） |
 | `test/client.test.mjs` | 页面侧：菜单项、命令、失败提示与刷新（要浏览器全局） |
 | `test/artifact.test.mjs` | 构建产物冒烟：经典脚本契约、基线模块、Host 导出面 |
-| `test/run-all.mjs` | 进程内测试 runner（原因见[笔记](../.agents/notes/implemented/testing/2026-11-14-tests-run-in-one-process.md)） |
 | `scripts/check-package.mjs` | 打包自检：导出路径、classic script 契约、基线模块、语言资源、`files` |
 | `tsdown.config.ts` | 三份构建：Host（ESM）、类型声明、客户端（classic script） |
 | `docs/` | 机制文档；表格见 [docs/AGENTS.md](AGENTS.md) |
@@ -40,7 +39,7 @@
 ```sh
 pnpm install            # 或 npm install（见「装进真实 profile」）
 pnpm run build          # tsdown：lib/index.js + lib/types/** + lib/client.js
-pnpm test               # = node test/run-all.mjs（进程内跑全部用例）
+pnpm test               # = node --test --test-isolation=none（一个进程里跑全部用例）
 pnpm run typecheck      # Host（含测试）与 Web Client 两个工程各查一遍
 pnpm run check          # typecheck + test（不构建）
 pnpm run check:package  # 打包自检，需要先 build
@@ -48,9 +47,6 @@ pnpm run check:package  # 打包自检，需要先 build
 
 单边重建：`pnpm run build:host` / `build:types` / `build:client`。三份配置共用 `lib/`，所以单独重建
 一端不会删掉另一端（`clean` 关着，清理只在 `prebuild` 里做一次）。
-
-`pnpm run test:runner` 是 `node --test` 的原生入口，留着给能起子进程的环境用；本项目自己的口径是
-`pnpm test`。
 
 `package.json` 的 `packageManager` 决定各台机器用哪个 pnpm；pnpm 12 会把它自己记进
 `pnpm-lock.yaml` 的 `packageManagerDependencies`（含各平台二进制的哈希），那段是自动生成的，不要手改。
