@@ -109,15 +109,24 @@ Node 的 ESM/CJS 加载器）。这份安装的映射表有 588 条，含
 
 ## 装进真实 profile
 
-装发布版：在 DSH 的「设置 → 插件」里用「添加插件」填包名
-`@he0119/dsh-workspace-recency-order`，或让 agent 用插件管理器的 `install_bundle` 指向这个包名。npm 上的
-包自带 `lib/`（发布时由 `prepare` 现场构建），装完刷新页面——客户端那一半是新加载的模块，不刷新看不到
-菜单项。升级同样走 npm：改 `package.json` 里那个版本范围，或者让插件管理器做一次更新。
+装发布版：
 
-装本目录（改这个插件时）：先在源码目录构建，再把它 `link:` 进 profile。装本地目录时 pnpm **不会**替你跑
-构建，所以顺序是 `pnpm install`（会跑 `prepare`：prebuild + build）之后
-`pnpm add link:<本目录的绝对路径>`。`link:` 是软链（`file:` 是复制一份快照，改完要重装），之后只要重新
-`pnpm run build`（客户端那一半只需 `build:client`）就生效，不用重装。
+```sh
+npx @deepseek-ai/dsh@next plugin --profile web add @he0119/dsh-workspace-recency-order
+```
+
+`web` 是 profile 名，换成你在用的那个；装完重启 DSH、刷新页面——客户端那一半是新加载的模块，不刷新看不到
+菜单项。
+
+改这个插件时，用同一条命令装本目录的绝对路径：
+
+```sh
+pnpm install     # 会跑 prepare：prebuild + build，产物在 lib/
+npx @deepseek-ai/dsh@next plugin --profile web add /path/to/dsh-workspace-recency-order
+```
+
+装本地目录时 pnpm 不会替你跑构建，所以构建必须在前面做完；之后只要重新 `pnpm run build`（客户端那一半只需
+`build:client`）就生效，不用重装。
 
 改完源码之后：Host 侧改动要重启 DSH（宿主进程里跑的是 `lib/index.js`）；只改客户端的话，重新
 `pnpm run build:client` 再刷新页面即可。

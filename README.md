@@ -18,19 +18,15 @@
 
 ## 安装
 
-在 DSH 的「设置 → 插件」里用「添加插件」填包名 `@he0119/dsh-workspace-recency-order`，或让 agent 用插件
-管理器的 `install_bundle` 指向这个包名。装完刷新页面（客户端那一半是新加载的模块）。
+需要 DSH `0.2.2-rc.3` 及以上（依赖升级到 0.2.3-alpha.3 后，把命令里的 `@next` 换成 `@alpha`）。
 
-改这个插件的代码时，把本目录装进你正在用的开发 profile 就行（会记成 `link:`）：
-
-```bash
-pnpm install        # 会跑 prepare（构建 lib/），装完就有产物
+```sh
+npx @deepseek-ai/dsh@next plugin --profile web add @he0119/dsh-workspace-recency-order
 ```
 
-装本地目录不会自动构建，所以先把上面那步做完；之后改完源码重新 `pnpm run build` 就生效，不用重装。
+`web` 是 profile 名，换成你在用的那个；装完重启它（`npx @deepseek-ai/dsh@next web`）。
 
-**别用 GitHub 地址或 `github:` 规格装**：仓库里没有构建产物 `lib/`（它在 `.gitignore` 里），从 git 装出来
-的包缺入口文件，加载时会报错。
+然后刷新页面——客户端那一半是新加载的模块。
 
 ## 用法
 
