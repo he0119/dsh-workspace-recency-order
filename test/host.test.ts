@@ -214,7 +214,7 @@ test('归档会话与子智能体会话不抬升工作区', async () => {
   assert.deepEqual(ids(host), ['a', 'b'])
 })
 
-test('新建的空会话也会抬升它的工作区', async () => {
+test('已归入工作区的空会话被上报时会抬升它的工作区', async () => {
   const host = harness({
     workspaces: [
       { id: 'a', sessionIds: ['sa'] },

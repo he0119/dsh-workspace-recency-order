@@ -121,7 +121,7 @@
 | --- | --- | --- | --- |
 | `enabled` | 布尔 | `true` | 总开关；`false` 时 `apply()` 直接返回，不注册任何监听 |
 | `sortOnStart` | 布尔 | `true` | 启动时按 `sessionController.list()` 整理一次顺序 |
-| `trackNewSessions` | 布尔 | `true` | 新建会话（含空会话）也把所属工作区提到最前 |
+| `trackNewSessions` | 布尔 | `true` | 宿主触发 `api-session/added` 时也记下会话的时间；新建会话触发时还没归入工作区，所以新建空会话不会移动工作区（见 [flows.md](flows.md#一次活动--重排host)） |
 | `debounceMs` | 非负有限数 | `600` | 连续活动合并成一次重排的等待时间（毫秒）；`0` 表示下一轮事件循环就排 |
 
 写错的键名不会静默变形：`readOptions()` 会留一条 `ignoring unknown config key "…"` 的 `warn`。

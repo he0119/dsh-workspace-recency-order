@@ -11,7 +11,7 @@ export interface Options {
   readonly enabled: boolean
   /** 启动时按已有会话记录整理一次顺序。 */
   readonly sortOnStart: boolean
-  /** 新建会话（还没发言的空会话也算）时把所属工作区提到最前。 */
+  /** 宿主上报会话时也记下它的时间；新建会话上报时还没归入工作区，所以新建空会话不会移动工作区。 */
   readonly trackNewSessions: boolean
   /** 连续活动合并成一次写入的等待时间（毫秒）。 */
   readonly debounceMs: number
