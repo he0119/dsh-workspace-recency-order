@@ -33,11 +33,11 @@ Reload the page afterwards (the client half is loaded fresh).
 ### Automatic ordering
 
 - Send a message in a session of a workspace → that workspace moves to the top.
-- Create a session in a workspace (an empty draft counts) → that workspace moves to the top.
+- Create a session in a workspace → nothing moves; the workspace moves to the top once you send the first message in that session.
 - Other workspaces keep their relative order; workspaces without any activity stay behind each other.
 - DSH sorts the list once at startup from stored session history (`sortOnStart`), then events drive it.
 
-**What counts as activity**: human messages in a session (Host event `api-session/activity`, only for `source.kind === 'user'`), plus a session's creation time. Subagent sessions never count; archived sessions' historical time never counts (otherwise the top workspace could show no recent session at all); sessions outside every workspace (ungrouped) never reorder anything.
+**What counts as activity**: human messages in a session (Host event `api-session/activity`, only for `source.kind === 'user'`). Creating a session does not count by itself; the startup sort does take creation times into account, though, so after a restart a workspace holding an unused empty session is placed by that session's creation time. Subagent sessions never count; archived sessions' historical time never counts (otherwise the top workspace could show no recent session at all); sessions outside every workspace (ungrouped) never reorder anything.
 
 ### Pinning a workspace
 
@@ -63,7 +63,7 @@ Override the row's `config` in `cordis.patch.yml` (the whole section is replaced
 | --- | --- | --- |
 | `enabled` | `true` | Master switch; `false` registers nothing |
 | `sortOnStart` | `true` | Sort once at startup from stored session history |
-| `trackNewSessions` | `true` | A new session (draft included) also lifts its workspace |
+| `trackNewSessions` | `true` | Also record the time of sessions the Host reports. A new session is reported before it joins its workspace, so creating an empty session does not move the workspace |
 | `debounceMs` | `600` | Quiet period that merges consecutive activity into one write |
 
 An unknown key or unusable value logs a `warn` on the Host and falls back to the default.

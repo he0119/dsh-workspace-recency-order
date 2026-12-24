@@ -9,7 +9,7 @@
 | 主题 | 结论 | 依据 |
 | --- | --- | --- |
 | 顺序写在哪 | 宿主工作区注册表（`insertBefore`），不是浏览器渲染 | [笔记](../.agents/notes/implemented/architecture/2026-11-14-order-is-the-hosts-workspace-registry.md) |
-| 什么算活动 | 人类消息 + 新会话；子智能体、已归档、未分组不算 | [笔记](../.agents/notes/implemented/feature/2026-11-14-only-human-messages-move-a-workspace.md) |
+| 什么算活动 | 人类消息；新建空会话不算，但启动整理会用到会话的创建时间；子智能体、已归档、未分组不算 | [笔记](../.agents/notes/implemented/feature/2026-11-14-only-human-messages-move-a-workspace.md) |
 | 置顶列表存哪、谁来纠正 | 宿主（认证路由 + 幂等命令），页面只读写、不挪顺序 | [笔记](../.agents/notes/implemented/architecture/2026-11-14-pins-live-in-the-host.md) |
 | 置顶状态落在哪个设施 | 宿主的存储领域 `workspace_recency_order`（`pins` 表），不再自己写 JSON 文件 | [笔记](../.agents/notes/implemented/architecture/2026-11-19-pins-live-in-a-storage-domain.md) |
 | 客户端产物形状 | 经典脚本，只 require `react` 基线 | [笔记](../.agents/notes/implemented/architecture/2026-11-14-client-artifact-is-a-classic-script.md) |
@@ -29,7 +29,8 @@
   唯一的写入口。
 - `workspaceRegistry.archivedSessionIds`：注册表全局的归档集合，可能不存在（当空集处理）。
 - 事件 `api-session/activity`：只在人类消息时触发，参数是 `(sessionId, updatedAt)`。
-- 事件 `api-session/added`：新会话，参数是会话摘要。
+- 事件 `api-session/added`：会话出现，或它的智能体载入、卸下，参数是会话摘要。新建会话触发它时还没
+  归入工作区，会被忽略。
 - `inject(['sessionController'])`：可选；`list()` 返回全部会话摘要，`signal` 用来中途放弃。
 - `inject(['connection'])`：可选；`connection.fetch.register()` 注册置顶列表的 `GET`/`POST` 路由，
   宿主负责登录校验、Host/Origin 检查与请求体读取方式。

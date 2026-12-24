@@ -3,7 +3,7 @@
  *
  * 侧边栏渲染的是宿主里那份持久的工作区顺序（注册表的 `workspaceIds`），本插件维护的就是那份顺序：
  * 置顶的工作区占开头一段，其余按最近活动排序。活动＝宿主事件 `api-session/activity`（只在你发出
- * 人类消息时触发）与会话的创建时间。
+ * 人类消息时触发）。新建空会话不会移动工作区；启动整理时会用到会话的创建时间。
  *
  * 顺序只有一个写手，就是这个文件。Web Client 不碰顺序，只通过 `GET/POST /api/workspace-recency/pins`
  * 读写置顶列表；置顶项因此不会在活动之后被挤下去、再被页面弹回来。
@@ -209,6 +209,7 @@ export function apply(ctx: HostContext, config?: unknown): void {
     if (record(sessionId, updatedAt)) schedule()
   })
 
+  // 新建会话触发这个事件时还没归入工作区，会被 `isGrouped` 挡下，所以新建空会话不会移动工作区。
   if (options.trackNewSessions) {
     ctx.on('api-session/added', (summary: SessionSummary) => {
       if (stopped || !countsAsActivity(summary)) return

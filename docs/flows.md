@@ -20,6 +20,10 @@
 7. `insertBefore` 抛错：记一条 `warn`（`reorder stopped after N move(s): …`）并**停止**这一轮，
    不重试。下一轮活动会重新读注册表，不需要手上有旧状态。
 
+**新建空会话走不到第 3 步。** 宿主先触发 `api-session/added`，之后才把会话归入工作区，所以在
+`isGrouped` 这道门就返回了，工作区不动。发出第一条消息时会话已经归入，`api-session/activity` 才把
+工作区提到最前。`api-session/added` 只对已经归入工作区的会话起作用，例如宿主重新载入它的智能体时。
+
 一次活动通常只产生一次移动：活跃的工作区没置顶就移到置顶组下面，已经置顶就在组内往上走。**未置顶的
 工作区越不过置顶组**——这是「不会下掉再弹回」的来源。
 
@@ -32,8 +36,8 @@
    再读都复用这一次的结果。
 2. `sortOnStart` 为真时，`inject(['sessionController'])` 拿可选服务——没有这个服务时种子跳过，
    事件驱动那一半照常工作。`sessionController.list({}, signal)` 取全部会话摘要，把 `updatedAt`
-   记进内存表；子智能体会话（`origin === 'subagent'`）跳过。`signal` 由 `effect` 的清理函数
-   `abort`。
+   记进内存表；子智能体会话（`origin === 'subagent'`）跳过。没发过言的空会话，`updatedAt` 是
+   创建时间，所以重启后它的工作区会按创建时间排。`signal` 由 `effect` 的清理函数 `abort`。
 3. 调一次 `sortNow()`：与上面第 5–7 步同一段代码。
 4. `sortOnStart` 为假时也调一次 `sortNow()`：这一轮所有工作区排名都是 0，所以只有置顶项会被挪到
    开头，其余顺序保持原样；没有置顶项时 `nextMove()` 返回 `null`，不写盘。
