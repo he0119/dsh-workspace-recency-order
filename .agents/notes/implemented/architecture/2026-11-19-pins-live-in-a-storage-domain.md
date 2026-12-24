@@ -42,7 +42,7 @@ Status: implemented
   尽力撤回写了一半的记录，下次启动能重试。规则表在
   [docs/formats.md](../../../../docs/formats.md#老数据迁移)。
 - 依赖照 `dsh-context` 的写法分两类：`@deepseek-ai/dsh-storage-domain` 放 `peerDependencies`
-  （`>=0.2.2-rc.3 <0.3.0`，另在 `devDependencies` 里放一份给类型检查与构建），`zod` 放
+  （`^0.4.0-alpha.1`，另在 `devDependencies` 里放一份给类型检查与构建），`zod` 放
   `dependencies` 并锁精确 `4.6.6`。`@deepseek-ai/dsh-storage` 不声明——本插件没有 import 它。
   依据：宿主启动时用 `dsh-app-boot` 的 `createRuntimeResolution()` + `installRuntimeInterception()`
   把整个安装目录的依赖图装成包映射（这份安装 588 条，含 `dsh-storage-domain@0.2.2-rc.3`），所以 peer

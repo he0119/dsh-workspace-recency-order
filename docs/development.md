@@ -70,14 +70,14 @@ Host 端真的 import 的包只有两个：`@deepseek-ai/dsh-storage-domain`（�
 
 | 包 | 声明 | 版本 | 为什么 |
 | --- | --- | --- | --- |
-| `@deepseek-ai/dsh-storage-domain` | `peerDependencies`（+ `devDependencies` 供类型检查与构建） | `>=0.2.3-alpha.3 <0.3.0` | 它本来就在宿主安装的依赖图里，一份就够；跟着宿主升级，不把两份 zod / 两份领域实现带进同一个进程 |
+| `@deepseek-ai/dsh-storage-domain` | `peerDependencies`（+ `devDependencies` 供类型检查与构建） | `^0.4.0-alpha.1` | 它本来就在宿主安装的依赖图里，一份就够；跟着宿主升级，不把两份 zod / 两份领域实现带进同一个进程 |
 | `zod` | `dependencies` | `4.6.6`（精确） | `domainTable()` 要的 `ZodType` 必须与 storage-domain 自带那份 zod 同一版本；`^4.6.6` 会装成 4.6.7，两份 zod 的类型名义不兼容，`tsc` 当场报 `ToJSONSchemaParams is not assignable` |
 
 为什么 peer 在 DSH 里解析得到：宿主启动时装了一层包映射（`dsh-app-boot` 的
 `createRuntimeResolution()` 扫描整个安装目录的依赖图，再由 `installRuntimeInterception()` 装进
 Node 的 ESM/CJS 加载器）。这份安装的映射表里就有
-`@deepseek-ai/dsh-storage-domain@0.2.3-alpha.3`、`@deepseek-ai/dsh-storage@0.2.3-alpha.3`、
-`@deepseek-ai/cordis@4.2.0-alpha.2`、`zod@4.6.6`。同一生态里的 `dsh-context` 就是这个写法：`@deepseek-ai/*`
+`@deepseek-ai/dsh-storage-domain@0.4.0-alpha.1`、`@deepseek-ai/dsh-storage@0.4.0-alpha.1`、
+`@deepseek-ai/cordis@4.2.2-alpha.3`、`zod@4.6.6`。同一生态里的 `dsh-context` 就是这个写法：`@deepseek-ai/*`
 全放 peer，只有 `zod` 放 `dependencies`。
 
 边界与代价：**映射只在 DSH 进程里装**。脱离宿主、用纯 Node 直接 `import lib/index.js` 会
