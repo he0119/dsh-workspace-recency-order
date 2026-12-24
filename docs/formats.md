@@ -11,7 +11,7 @@
 
 ```json
 {
-  "unit": { "name": "workspace", "version": 2 },
+  "unit": { "name": "workspace", "version": 3 },
   "global": {
     "initialized": true,
     "workspaceIds": ["7a34ed08-…", "a9e897b8-…", "198291f6-…"]
@@ -22,7 +22,9 @@
 - **只有 `global.workspaceIds` 的顺序有意义**：它就是这个工作区列表的持久顺序，侧边栏按它渲染。
 - 本插件**不读写这个文件**，只调注册表服务的 `insertBefore(id, beforeId)`：移动一个工作区到另一个
   工作区前面（`beforeId` 省略时移到末尾），宿主负责写盘。
-- 工作区的其他字段（id、标题、路径、`sessionIds`）由宿主自己维护；插件只读 `id` 与 `sessionIds`。
+- 工作区的其他字段（标题、默认环境、`sessionIds` 等）由宿主自己维护；插件只读 `id` 与 `sessionIds`。
+- DSH 0.4 起工作区不再记目录，目录在它的默认环境里，多个工作区的主目录可以相同，会话属于谁只看
+  `sessionIds`。插件只按工作区 id 认身份，从不比较目录，所以同目录的工作区各排各的。
 - 工作区里没有任何会话、或会话全被归档时，它在排序里的活跃时间算 `0`——也就是排在所有有活动的工作区
   后面，彼此保持原相对顺序。
 
